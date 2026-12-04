@@ -993,6 +993,33 @@ button {
 		margin: 0 0 0.35em 0;
 	}
 
+	/* Category groups: a small heading over each set of formulas. The numbers keep counting
+	   across groups, so they match "Formula 3 of 4" on the card. */
+	.formula-nav .formula-group {
+		counter-increment: none;
+		margin: 0 0 1em 0;
+	}
+
+		.formula-group ol {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+		}
+
+		.formula-group-title {
+			font-size: 0.75em;
+			font-weight: 800;
+			text-transform: uppercase;
+			letter-spacing: 0.08em;
+			color: var(--muted);
+			margin: 0 0 0.4em 0.95em;
+		}
+
+/* The small-screen drop-down; the sidebar list is used instead on large screens. */
+.formula-picker {
+	display: none;
+}
+
 	.formula-nav a {
 		display: flex;
 		align-items: center;
@@ -2053,39 +2080,75 @@ button {
 			white-space: nowrap;
 		}
 
+		/* A drop-down replaces the list: it stays one row high however many formulas there are,
+		   and the phone's own picker shows them all, grouped by category. */
 		.formula-nav {
-			display: flex;
-			gap: 0.5em;
-			margin: 0;
-			padding: 0.15em 0 0.35em 0;
-			overflow-x: auto;
-			scrollbar-width: thin;
+			display: none;
 		}
 
-			.formula-nav li {
-				flex: 0 0 auto;
+		.formula-picker {
+			display: flex;
+			align-items: center;
+			gap: 0.5em;
+			/* Holds the bar's height while the formulas load, so the page doesn't jump. */
+			min-height: 2.75em;
+		}
+
+			.picker-field {
+				flex: 1 1 auto;
+				min-width: 0;
 				margin: 0;
 			}
 
-			.formula-nav a {
-				white-space: nowrap;
-				padding: 0.35em 0.95em 0.35em 0.4em;
-				border-color: var(--line);
-				border-radius: 999px;
-				font-size: 0.9em;
-				gap: 0.5em;
+			.formula-picker select {
+				display: block;
+				width: 100%;
+				height: 2.75em;
+				padding: 0 2.5em 0 0.9em;
+				border: 1px solid #9aa1ab;
+				border-radius: var(--radius);
+				background-color: #fff;
+				/* Small arrow (the template hides the browser's own). */
+				background-image: linear-gradient(45deg, transparent 50%, var(--blue-dark) 50%), linear-gradient(135deg, var(--blue-dark) 50%, transparent 50%);
+				background-position: calc(100% - 1.25em) 50%, calc(100% - 0.9em) 50%;
+				background-size: 0.35em 0.35em;
+				background-repeat: no-repeat;
+				color: var(--ink);
+				font-weight: 700;
+				text-overflow: ellipsis;
+				appearance: none;
+				cursor: pointer;
 			}
 
-				.formula-nav a[aria-current="true"] {
-					background: var(--blue-dark);
-					border-color: var(--blue-dark);
-					color: #fff;
+			.picker-step {
+				flex: 0 0 2.75em;
+				width: 2.75em;
+				height: 2.75em;
+				padding: 0;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				border: 1px solid var(--line);
+				border-radius: var(--radius);
+				/* Undo the template's blue, uppercase button look. */
+				background: #fff;
+				color: var(--blue-dark) !important;
+				box-shadow: none;
+				text-shadow: none;
+				letter-spacing: 0;
+				line-height: 1;
+			}
+
+				.picker-step:hover:not(:disabled) {
+					background: var(--blue-tint);
+					border-color: #b7d6ea;
 				}
 
-					.formula-nav a[aria-current="true"]:before {
-						background: #fff;
-						color: var(--blue-dark);
-					}
+				.picker-step:disabled {
+					color: #b5bac1 !important;
+					cursor: default;
+					opacity: 1;
+				}
 }
 
 /* Phones */

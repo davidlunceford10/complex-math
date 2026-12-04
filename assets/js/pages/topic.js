@@ -1,8 +1,9 @@
 // Runs on algebra.html, geometry.html and calculus.html.
 // Each page says which topic it is with <body data-topic="...">; everything else comes from the JSON.
 //
-// The page shows ONE formula at a time. The formula list (sidebar on large screens, a sticky row
-// of buttons on small screens) is always in view, so switching formulas never requires scrolling.
+// The page shows ONE formula at a time. The formula menu (a sidebar grouped by category on large
+// screens, a sticky drop-down with previous/next buttons on small screens) is always in view, so
+// switching formulas never requires scrolling, however many formulas a topic grows to.
 //
 // URL parameters:
 //   ?formula=<id>  which formula to show (the first one when missing or unknown)
@@ -90,8 +91,9 @@ function findIndex(formulaId) {
 }
 
 // Shows one formula. userAction is true when the student picked it (not on first load), which
-// moves keyboard/screen-reader focus to the new heading so the change is announced.
-function showFormula(formulaId, { userAction = false } = {}) {
+// moves keyboard/screen-reader focus to the new heading so the change is announced, unless
+// moveFocus is false (the small-screen drop-down keeps focus so it can be used again).
+function showFormula(formulaId, { userAction = false, moveFocus = true } = {}) {
 	const index = findIndex(formulaId);
 	const formula = topic.formulas[index];
 
@@ -104,7 +106,7 @@ function showFormula(formulaId, { userAction = false } = {}) {
 		if (link.dataset.formula === formula.id) link.setAttribute('aria-current', 'true');
 		else link.removeAttribute('aria-current');
 	});
-	keepActiveChipVisible();
+	updatePicker(index);
 
 	if (userAction) {
 		// If the student had scrolled down the previous formula, start the new one at its top
@@ -112,24 +114,91 @@ function showFormula(formulaId, { userAction = false } = {}) {
 		const offset = header.offsetHeight + (SMALL_SCREEN.matches ? menu.offsetHeight : 0) + 16;
 		const top = view.getBoundingClientRect().top - offset;
 		if (top < 0) window.scrollTo({ top: window.scrollY + top, behavior: 'instant' });
-		card.querySelector('h3').focus({ preventScroll: true });
+		if (moveFocus) card.querySelector('h3').focus({ preventScroll: true });
 	}
 }
 
-// On small screens the formula list is a sideways-scrolling row; slide the active button into view.
-function keepActiveChipVisible() {
-	const active = menuList.querySelector('[aria-current="true"]');
-	if (!active || !SMALL_SCREEN.matches) return;
-	const left = active.offsetLeft - menuList.offsetLeft;
-	if (left < menuList.scrollLeft || left + active.offsetWidth > menuList.scrollLeft + menuList.clientWidth) {
-		menuList.scrollLeft = left - 16;
-	}
+// Formulas in their categories, in the order the categories first appear in the JSON.
+// Formulas without a "category" share one unnamed group, so the menu still works without them.
+function groupFormulas() {
+	const groups = new Map();
+	topic.formulas.forEach((formula, index) => {
+		const name = formula.category || '';
+		if (!groups.has(name)) groups.set(name, []);
+		groups.get(name).push({ formula, index });
+	});
+	return [...groups].map(([name, items]) => ({ name, items }));
 }
 
+// Large screens: the sidebar list, with a small heading over each category.
 function renderMenu() {
-	menuList.innerHTML = topic.formulas.map((formula) => `
-		<li><a href="${buildUrl(topic.page, { formula: formula.id })}" data-formula="${formula.id}">${escapeHtml(formula.name)}</a></li>
-	`).join('');
+	const link = ({ formula }) => `<li><a href="${buildUrl(topic.page, { formula: formula.id })}" data-formula="${formula.id}">${escapeHtml(formula.name)}</a></li>`;
+	const groups = groupFormulas();
+
+	if (groups.length === 1 && !groups[0].name) {
+		menuList.innerHTML = groups[0].items.map(link).join('');
+		return;
+	}
+	menuList.innerHTML = groups.map((group, g) => `
+		<li class="formula-group">
+			<h3 class="formula-group-title" id="formula-group-${g}">${escapeHtml(group.name || 'Other')}</h3>
+			<ol aria-labelledby="formula-group-${g}">${group.items.map(link).join('')}</ol>
+		</li>`).join('');
+}
+
+// Small screens: a drop-down that jumps straight to any formula, grouped by category, with
+// previous/next buttons beside it. Unlike a sideways-scrolling row of buttons, it stays the
+// same size however many formulas a topic has, and the phone's own picker shows the whole list.
+let picker = null;
+
+function renderPicker() {
+	const groups = groupFormulas();
+	const option = ({ formula, index }) => `<option value="${formula.id}">${index + 1}. ${escapeHtml(formula.name)}</option>`;
+	const options = groups.length === 1 && !groups[0].name
+		? groups[0].items.map(option).join('')
+		: groups.map((group) => `<optgroup label="${escapeHtml(group.name || 'Other')}">${group.items.map(option).join('')}</optgroup>`).join('');
+
+	picker = document.createElement('div');
+	picker.className = 'formula-picker';
+	picker.innerHTML = `
+		<button type="button" class="picker-step" data-step="-1" aria-label="Previous formula">
+			<span class="icon solid fa-chevron-left" aria-hidden="true"></span>
+		</button>
+		<label class="picker-field">
+			<span class="visually-hidden">Jump to a ${escapeHtml(topic.name.toLowerCase())} formula</span>
+			<select>${options}</select>
+		</label>
+		<button type="button" class="picker-step" data-step="1" aria-label="Next formula">
+			<span class="icon solid fa-chevron-right" aria-hidden="true"></span>
+		</button>`;
+	menu.append(picker);
+
+	// Focus stays on the drop-down after a choice, so keyboard users can keep browsing with the arrow keys.
+	picker.querySelector('select').addEventListener('change', (event) => goTo(event.target.value, { moveFocus: false }));
+	picker.addEventListener('click', (event) => {
+		const button = event.target.closest('.picker-step');
+		if (!button) return;
+		const next = topic.formulas[findIndex(getParam('formula')) + Number(button.dataset.step)];
+		if (next) goTo(next.id, { moveFocus: false });
+		// At the first or last formula the button switches off; keep focus somewhere useful.
+		if (button.disabled) picker.querySelector('select').focus();
+	});
+}
+
+function updatePicker(index) {
+	if (!picker) return;
+	picker.querySelector('select').value = topic.formulas[index].id;
+	const [prev, next] = picker.querySelectorAll('.picker-step');
+	prev.disabled = index === 0;
+	next.disabled = index === topic.formulas.length - 1;
+}
+
+// Shows a formula the student picked and records it in the URL (a new history entry).
+function goTo(formulaId, options = {}) {
+	if (formulaId !== getParam('formula') || getParam('step')) {
+		setParams({ formula: formulaId, step: null }, { push: true });
+	}
+	showFormula(formulaId, { userAction: true, ...options });
 }
 
 // Links to other formulas on this page (sidebar and previous/next) swap the formula in place
@@ -138,10 +207,7 @@ function handleFormulaLinks(event) {
 	const link = event.target.closest('a[data-formula]');
 	if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
 	event.preventDefault();
-	if (link.dataset.formula !== getParam('formula') || getParam('step')) {
-		setParams({ formula: link.dataset.formula, step: null }, { push: true });
-	}
-	showFormula(link.dataset.formula, { userAction: true });
+	goTo(link.dataset.formula);
 }
 
 async function init() {
@@ -152,6 +218,7 @@ async function init() {
 		if (!topic) throw new Error(`No topic called "${topicId}" in the data file.`);
 
 		renderMenu();
+		renderPicker();
 		showFormula(getParam('formula'));
 
 		menuList.addEventListener('click', handleFormulaLinks);

@@ -13,6 +13,7 @@
 				{
 					"id": "linear-equations",
 					"name": "Solving Linear Equations",
+					"category": "Linear equations",
 					"formula": "ax + b = c  →  x = (c − b) ÷ a",
 					"summary": "Undo the operations around x in reverse order until x is alone on one side of the equals sign.",
 					"whenToUse": "Any equation where x appears only to the first power, such as 3x + 5 = 20 or 7 − 2x = 1.",
@@ -44,6 +45,7 @@
 				{
 					"id": "slope-intercept",
 					"name": "Slope and Slope-Intercept Form",
+					"category": "Linear equations",
 					"formula": "m = (y₂ − y₁) ÷ (x₂ − x₁),   y = mx + b",
 					"summary": "Slope (m) measures how steep a line is: rise over run. Once you know m and one point, you can find the y-intercept (b) and write the line's equation.",
 					"whenToUse": "You are given two points and need the equation of the line through them, or need to describe a constant rate of change.",
@@ -87,6 +89,7 @@
 				{
 					"id": "factoring-trinomials",
 					"name": "Factoring Trinomials",
+					"category": "Quadratics",
 					"formula": "x² + bx + c = (x + p)(x + q),  where p · q = c and p + q = b",
 					"summary": "Factoring rewrites a trinomial as a product of two binomials. You are looking for two numbers that multiply to c and add to b.",
 					"whenToUse": "Simplifying expressions, solving quadratics that factor nicely, and canceling terms in fractions (you'll need it in calculus limits too).",
@@ -118,6 +121,7 @@
 				{
 					"id": "quadratic-formula",
 					"name": "The Quadratic Formula",
+					"category": "Quadratics",
 					"formula": "x = (−b ± √(b² − 4ac)) ÷ 2a",
 					"summary": "The quadratic formula solves any equation of the form ax² + bx + c = 0, even when it will not factor.",
 					"whenToUse": "Whenever you have a quadratic set equal to zero and factoring is hard or impossible.",
@@ -173,6 +177,7 @@
 				{
 					"id": "pythagorean-theorem",
 					"name": "The Pythagorean Theorem",
+					"category": "Triangles",
 					"formula": "a² + b² = c²",
 					"summary": "In a right triangle, the squares of the two legs add up to the square of the hypotenuse (the longest side).",
 					"whenToUse": "Finding a missing side of a right triangle, or the straight-line distance between two points.",
@@ -205,6 +210,7 @@
 				{
 					"id": "triangle-area",
 					"name": "Area of a Triangle",
+					"category": "Triangles",
 					"formula": "A = ½ · b · h",
 					"summary": "A triangle is exactly half of a rectangle with the same base and height, so its area is half of base times height.",
 					"whenToUse": "Finding the area of any triangle when you know a base and the height to that base.",
@@ -232,6 +238,7 @@
 				{
 					"id": "circle-area-circumference",
 					"name": "Circle Area and Circumference",
+					"category": "Circles and solids",
 					"formula": "A = πr²,   C = 2πr",
 					"summary": "Area is the space inside a circle; circumference is the distance around it. Both depend only on the radius, r.",
 					"whenToUse": "Any problem with circles: pizza sizes, wheels, round tables, or the curved part of cylinders and cones.",
@@ -264,6 +271,7 @@
 				{
 					"id": "cylinder-volume",
 					"name": "Volume of a Cylinder",
+					"category": "Circles and solids",
 					"formula": "V = πr²h",
 					"summary": "Volume is the area of the circular base stacked up through the height of the cylinder.",
 					"whenToUse": "Finding how much a can, pipe, tank, or glass holds.",
@@ -308,6 +316,7 @@
 				{
 					"id": "limits",
 					"name": "Evaluating Limits",
+					"category": "Limits",
 					"formula": "lim (x→a) f(x)",
 					"summary": "A limit asks what value f(x) approaches as x gets closer and closer to a, even if f(a) itself is undefined.",
 					"whenToUse": "When direct substitution gives 0/0, and as the foundation for derivatives.",
@@ -346,6 +355,7 @@
 				{
 					"id": "power-rule",
 					"name": "The Power Rule",
+					"category": "Derivatives",
 					"formula": "d/dx [xⁿ] = n · xⁿ⁻¹",
 					"summary": "To differentiate x to a power, bring the exponent down in front and subtract one from the exponent.",
 					"whenToUse": "Taking the derivative of any polynomial, and most terms with x raised to a number.",
@@ -382,6 +392,7 @@
 				{
 					"id": "chain-rule",
 					"name": "The Chain Rule",
+					"category": "Derivatives",
 					"formula": "d/dx [f(g(x))] = f′(g(x)) · g′(x)",
 					"summary": "For a function inside another function, take the derivative of the outside, leave the inside alone, then multiply by the derivative of the inside.",
 					"whenToUse": "Whenever something more complicated than plain x is raised to a power or placed inside sin, eˣ, ln, √, and so on.",
@@ -418,6 +429,7 @@
 				{
 					"id": "definite-integral",
 					"name": "Definite Integrals",
+					"category": "Integrals",
 					"formula": "∫ₐᵇ f(x) dx = F(b) − F(a)",
 					"summary": "A definite integral gives the area under a curve between x = a and x = b. Find an antiderivative F, then subtract F(a) from F(b).",
 					"whenToUse": "Finding area under a curve, total distance from a velocity, or any total accumulated over an interval.",
