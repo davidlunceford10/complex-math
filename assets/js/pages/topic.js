@@ -227,7 +227,8 @@ async function init() {
 		// Back and Forward buttons: show whichever formula the URL now names.
 		window.addEventListener('popstate', () => showFormula(getParam('formula'), { userAction: true }));
 	} catch (error) {
-		showError(view, `${error.message} If you opened this file directly, run the site with a local server such as VS Code Live Server.`);
+		console.error(error); // details for developers; visitors get a plain message
+		showError(view, 'The formulas couldn\'t be loaded. Please refresh the page to try again.');
 	}
 }
 

@@ -211,9 +211,12 @@ main .flip-back button:focus-visible {
 		height: var(--header-h);
 	}
 
+	/* The logo is a <p> (each page's own title is its <h1>), so it repeats the heading look here. */
 	.site-logo {
 		margin: 0;
 		font-size: 1.3em;
+		font-weight: 800;
+		text-transform: uppercase;
 		line-height: 1;
 		letter-spacing: 0.04em;
 		white-space: nowrap;
@@ -564,7 +567,7 @@ button {
 	padding: 2.25em 0 1.75em 0;
 }
 
-	.page-header h2 {
+	.page-header h1 {
 		font-size: 2em;
 		line-height: 1.2;
 		margin: 0 0 0.3em 0;
@@ -600,7 +603,7 @@ button {
 	}
 }
 
-	.hero h2 {
+	.hero h1 {
 		max-width: 24em;
 		margin: 0 auto 0.6em auto;
 		color: #fff;
@@ -610,7 +613,7 @@ button {
 		animation: rise-in 0.8s ease both;
 	}
 
-		.hero h2 strong {
+		.hero h1 strong {
 			color: var(--chalk-yellow);
 			font-weight: 800;
 		}
@@ -945,7 +948,7 @@ button {
 	padding: 2.25em 0 2em 0;
 }
 
-	.topic-hero h2 {
+	.topic-hero h1 {
 		font-size: 2.2em;
 		line-height: 1.15;
 		margin: 0 0 0.25em 0;
@@ -1906,8 +1909,10 @@ button {
 	padding: 3em 0 4em 0;
 }
 
-	.thanks h2 {
+	.thanks h1 {
 		font-size: 2em;
+		line-height: 1em;
+		margin: 0 0 1.5em 0;
 		animation: rise-in 0.6s 0.9s ease both;
 	}
 
@@ -2197,7 +2202,7 @@ button {
 	}
 
 		.section-header h2,
-		.page-header h2 {
+		.page-header h1 {
 			font-size: 1.55em;
 		}
 
@@ -2209,7 +2214,7 @@ button {
 		padding: 2.25em 0 2.25em 0;
 	}
 
-		.hero h2 {
+		.hero h1 {
 			font-size: 1.5em;
 		}
 
@@ -2262,7 +2267,7 @@ button {
 		padding: 1.5em 0 1.25em 0;
 	}
 
-		.topic-hero h2 {
+		.topic-hero h1 {
 			font-size: 1.6em;
 		}
 

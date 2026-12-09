@@ -5,7 +5,7 @@
 
 import { getNotesFor, addNote, updateNote, deleteNote } from './notes-store.js';
 import { buildUrl } from './url.js';
-import { escapeHtml, formatDate } from './ui.js';
+import { escapeHtml, formatDate, confirmPress } from './ui.js';
 
 export function createNoteEditor(topic, formula) {
 	const fieldId = `note-${formula.id}`;
@@ -120,21 +120,25 @@ export function createNoteEditor(topic, formula) {
 			return;
 		}
 
-		// Deleting asks for a second click instead of using confirm(), which is easy to dismiss by accident.
 		if (button.dataset.action === 'delete') {
-			button.dataset.action = 'confirm-delete';
-			button.textContent = 'Click again to delete';
-			button.classList.add('danger');
-			return;
-		}
+			if (item.classList.contains('is-removing')) return;
+			const announce = (text) => {
+				status.classList.remove('is-saved', 'is-error');
+				status.textContent = text;
+			};
+			if (!confirmPress(button, { announce })) return;
 
-		if (button.dataset.action === 'confirm-delete') {
+			const position = [...list.children].indexOf(item);
 			item.classList.add('is-removing');
 			item.addEventListener('animationend', () => {
 				deleteNote(id);
 				if (editingId === id) setMode(null);
 				else renderList();
 				showStatus('Note deleted', true);
+				// The focused button is gone: move to the next note's Edit button, or the note box.
+				const editButtons = list.querySelectorAll('[data-action="edit"]');
+				const target = editButtons[Math.min(position, editButtons.length - 1)];
+				(target || textarea).focus();
 			}, { once: true });
 		}
 	});

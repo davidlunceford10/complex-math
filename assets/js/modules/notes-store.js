@@ -34,17 +34,38 @@ function makeId() {
 
 // localStorage can throw (private browsing, storage disabled), so every access is guarded.
 function readAll() {
+	let raw = null;
 	try {
-		const data = JSON.parse(localStorage.getItem(NOTES_KEY));
-		if (Array.isArray(data)) return data.filter(isNote);
-		if (data && typeof data === 'object') {
-			const upgraded = upgradeOldFormat(data);
-			writeAll(upgraded);
-			return upgraded;
-		}
-		return [];
+		raw = localStorage.getItem(NOTES_KEY);
 	} catch {
+		return []; // storage is blocked
+	}
+
+	let data;
+	try {
+		data = JSON.parse(raw);
+	} catch {
+		// The saved text is damaged. Keep a copy before the next save replaces it, so the
+		// notes can still be recovered by hand from "<NOTES_KEY>.backup".
+		backUp(raw);
 		return [];
+	}
+
+	if (Array.isArray(data)) return data.filter(isNote);
+	if (data && typeof data === 'object') {
+		const upgraded = upgradeOldFormat(data);
+		writeAll(upgraded);
+		return upgraded;
+	}
+	return [];
+}
+
+function backUp(raw) {
+	try {
+		const key = `${NOTES_KEY}.backup`;
+		if (localStorage.getItem(key) === null) localStorage.setItem(key, raw);
+	} catch {
+		// Nothing more can be done if storage refuses.
 	}
 }
 

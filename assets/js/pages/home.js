@@ -72,7 +72,14 @@ getTopics()
 		fillFlipCards(topics);
 		fillSpotlight(topics);
 	})
-	.catch(() => {
+	.catch((error) => {
+		console.error(error); // details for developers; visitors get a plain message
 		document.querySelector('#spotlight-content').innerHTML =
-			'<p>The formula list could not be loaded. Run the site with a local server (for example VS Code Live Server).</p>';
+			'<p>We couldn\'t load today\'s formula. Please refresh the page to try again.</p>';
+		// Without the list, each card back points to its topic page instead of saying "Loading" forever.
+		for (const card of cards) {
+			const topicLink = card.querySelector('.topic-link');
+			card.querySelector('.formula-links').innerHTML =
+				`<li>The formula list didn't load. <a href="${topicLink.getAttribute('href')}">Open ${escapeHtml(topicLink.textContent)}</a> to see them all.</li>`;
+		}
 	});

@@ -12,7 +12,10 @@ export function getTopics() {
 				if (!response.ok) throw new Error(`Could not load ${DATA_URL} (status ${response.status})`);
 				return response.json();
 			})
-			.then((data) => data.topics)
+			.then((data) => {
+				if (!Array.isArray(data?.topics)) throw new Error(`${DATA_URL} has no "topics" list.`);
+				return data.topics;
+			})
 			.catch((error) => {
 				request = null; // allow a retry on the next call
 				throw error;

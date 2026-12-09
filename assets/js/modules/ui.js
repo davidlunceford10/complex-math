@@ -49,7 +49,37 @@ export function revealOnScroll(elements) {
 	});
 }
 
+// Two-step delete without confirm() (which is easy to dismiss by accident): the first press
+// "arms" the button and changes its label, and a second press confirms. The button disarms
+// itself after a few seconds or when focus leaves it, so a stray click later can't delete.
+// announce(text) is optional and tells screen-reader users what changed.
+// Returns true when this press is the confirming one.
+export function confirmPress(button, { prompt = 'Click again to delete', timeout = 4000, announce } = {}) {
+	if (button.dataset.armed) return true;
+
+	const label = button.textContent;
+	let timer = 0;
+	const disarm = () => {
+		clearTimeout(timer);
+		button.removeEventListener('blur', disarm);
+		if (!button.isConnected || !button.dataset.armed) return;
+		delete button.dataset.armed;
+		button.textContent = label;
+		button.classList.remove('danger');
+	};
+
+	button.dataset.armed = 'true';
+	button.textContent = prompt;
+	button.classList.add('danger');
+	timer = setTimeout(disarm, timeout);
+	button.addEventListener('blur', disarm);
+	if (announce) announce(`${prompt}.`);
+	return false;
+}
+
 // Formats an ISO date such as "2026-10-22T18:00:00Z" as "Oct 22, 2026".
 export function formatDate(iso) {
-	return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+	const date = new Date(iso);
+	if (Number.isNaN(date.getTime())) return 'on an unknown date';
+	return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }

@@ -24,7 +24,24 @@ const MESSAGES = {
 	}
 };
 
+// The browser counts spaces as characters, so "   " would pass required and minlength.
+// Text fields are checked again with the spaces at the ends trimmed off.
+function checkTrimmed(field) {
+	const isText = field.tagName === 'TEXTAREA' || ['text', 'email'].includes(field.type);
+	if (!isText) return;
+	field.setCustomValidity('');
+	if (!field.value) return; // empty is reported by the normal "required" message
+
+	const text = field.value.trim();
+	const custom = MESSAGES[field.name] || {};
+	if (!text) field.setCustomValidity(custom.valueMissing || 'Please fill in this field.');
+	else if (field.minLength > 0 && text.length < field.minLength) {
+		field.setCustomValidity(custom.tooShort || `Please use at least ${field.minLength} characters.`);
+	}
+}
+
 function messageFor(field) {
+	if (field.validity.customError) return field.validationMessage;
 	const custom = MESSAGES[field.name] || {};
 	for (const rule of Object.keys(custom)) {
 		if (field.validity[rule]) return custom[rule];
@@ -37,6 +54,7 @@ export function validateField(form, name) {
 	const fields = [...form.elements].filter((el) => el.name === name);
 	const field = fields[0];
 	const error = form.querySelector(`#${name}-error`);
+	checkTrimmed(field);
 	const valid = field.checkValidity();
 	const wrapper = field.closest('.field');
 	if (!wrapper) return valid; // hidden fields such as the spam trap have no message area

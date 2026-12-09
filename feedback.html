@@ -24,7 +24,7 @@
 		<!-- Header: sticky on every screen size. Links in a row on large screens, a drop-down menu on small screens. -->
 		<header class="site-header" id="site-header">
 			<div class="container site-header-inner">
-				<h1 class="site-logo"><a href="index.html"><span class="icon solid fa-square-root-alt" aria-hidden="true"></span>Complex Math</a></h1>
+				<p class="site-logo"><a href="index.html"><span class="icon solid fa-square-root-alt" aria-hidden="true"></span>Complex Math</a></p>
 				<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">
 					<span class="icon solid fa-bars" aria-hidden="true"></span><span class="nav-toggle-label">Menu</span>
 				</button>
@@ -44,7 +44,7 @@
 		<main id="main-wrapper" tabindex="-1">
 			<section class="page-header">
 				<div class="container">
-					<h2>Feedback</h2>
+					<h1>Feedback</h1>
 					<p>Ask a question, suggest an improvement, or report a mistake. We read every message. Fields marked with <span class="required" aria-hidden="true">*</span> are required.</p>
 				</div>
 			</section>
@@ -81,9 +81,6 @@
 								<label for="topic">Topic <span class="required" aria-hidden="true">*</span></label>
 								<select id="topic" name="topic" required aria-describedby="topic-error">
 									<option value="">Choose a topic…</option>
-									<option value="algebra">Algebra</option>
-									<option value="geometry">Geometry</option>
-									<option value="calculus">Calculus</option>
 									<option value="general">The website in general</option>
 								</select>
 								<p class="field-error" id="topic-error"></p>
@@ -121,7 +118,8 @@
 								<textarea id="message" name="message" required minlength="20" maxlength="1000"
 									aria-describedby="message-error message-count"
 									placeholder="Example: In step 3 of the chain rule, why do we multiply by 6x?"></textarea>
-								<p class="char-count" id="message-count" aria-live="polite"></p>
+								<p class="char-count" id="message-count"></p>
+								<p class="visually-hidden" id="message-limit" aria-live="polite"></p>
 								<p class="field-error" id="message-error"></p>
 							</div>
 							<div class="col-12">
@@ -157,7 +155,7 @@
 					</section>
 					<section>
 						<h2>Contact</h2>
-						<p class="footer-email"><span class="icon solid fa-envelope" aria-hidden="true"></span>complex_math_feedback@proton.me</p>
+						<p class="footer-email"><span class="icon solid fa-envelope" aria-hidden="true"></span><a href="mailto:complex_math_feedback@proton.me">complex_math_feedback@proton.me</a></p>
 					</section>
 				</div>
 				<p class="copyright">&copy; 2026 Complex Math. All rights reserved. Photos: <a href="https://unsplash.com">Unsplash</a></p>

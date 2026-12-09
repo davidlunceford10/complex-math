@@ -11,3 +11,16 @@ export const DATA_URL = 'data/formulas.json';
 
 // The localStorage key that holds every saved note.
 export const NOTES_KEY = 'complexMath.notes';
+
+// The sessionStorage key the feedback form uses to hand the sender's first name to thanks.html.
+export const THANKS_NAME_KEY = 'complexMath.thanksName';
+
+// The site's topics, in menu order. Each id matches a topic in data/formulas.json and its page.
+// The notes filters, the feedback form's topic list, and the thanks page all read this list.
+export const TOPICS = [
+	{ id: 'algebra', name: 'Algebra', page: 'algebra.html' },
+	{ id: 'geometry', name: 'Geometry', page: 'geometry.html' },
+	{ id: 'calculus', name: 'Calculus', page: 'calculus.html' }
+];
+
+export const findTopic = (id) => TOPICS.find((topic) => topic.id === id);
