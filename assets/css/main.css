@@ -80,7 +80,7 @@ input, select, textarea {
 	}
 
 	body {
-		background: #303238 url("images/bg01.png");
+		background: #303238;
 	}
 
 
@@ -1238,28 +1238,6 @@ input, select, textarea {
 		margin: 2.5em 0 0 0;
 	}
 
-	header.major {
-		border-bottom: solid 1px #dbdbdb;
-		margin: 0 0 3em 0;
-	}
-
-		header.major:after {
-			content: '';
-			display: block;
-			border-top: solid 1px #dbdbdb;
-			height: 8px;
-		}
-
-		header.major h2, header.major h3 {
-			margin: 0 0 1.2em 0;
-		}
-
-		header.major p {
-			margin: 0 0 1.5em 0;
-			position: relative;
-			top: -1em;
-		}
-
 /* Forms */
 
 	form label {
@@ -1320,94 +1298,6 @@ input, select, textarea {
 		border: 0;
 	}
 
-/* Tables */
-
-	table {
-		width: 100%;
-	}
-
-		table.default {
-			width: 100%;
-		}
-
-			table.default tr {
-				border-top: solid 1px #eee;
-			}
-
-				table.default tr:first-child {
-					border-top: 0;
-				}
-
-			table.default td {
-				padding: 0.5em 1em 0.5em 1em;
-			}
-
-			table.default th {
-				text-align: left;
-				padding: 0.5em 1em 0.5em 1em;
-				text-transform: uppercase;
-				font-weight: 800;
-				letter-spacing: 0.04em;
-				margin: 0 0 1em 0;
-				font-size: 0.8em;
-			}
-
-			table.default thead {
-				background: #404248;
-				color: #fff;
-			}
-
-/* Image */
-
-	.image {
-		position: relative;
-		display: inline-block;
-	}
-
-		.image img {
-			display: block;
-			width: 100%;
-			border-radius: 8px;
-		}
-
-		.image:before {
-			content: '';
-			display: block;
-			position: absolute;
-			left: 0;
-			top: 0;
-			background: url("images/bg01.png");
-			width: 100%;
-			height: 100%;
-			opacity: 0.75;
-		}
-
-		.image.fit {
-			display: block;
-			width: 100%;
-		}
-
-		.image.featured {
-			display: block;
-			width: 100%;
-			margin: 0 0 2.5em 0;
-		}
-
-		.image.left {
-			float: left;
-			margin: 0 2em 2em 0;
-		}
-
-		.image.centered {
-			display: block;
-			margin: 0 0 2.5em 0;
-		}
-
-			.image.centered img {
-				margin: 0 auto;
-				width: auto;
-			}
-
 /* Button */
 
 	input[type="button"],
@@ -1415,10 +1305,7 @@ input, select, textarea {
 	input[type="reset"],
 	button,
 	.button {
-		background-image: -moz-linear-gradient(top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.2)), url("images/bg02.png");
-		background-image: -webkit-linear-gradient(top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.2)), url("images/bg02.png");
-		background-image: -ms-linear-gradient(top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.2)), url("images/bg02.png");
-		background-image: linear-gradient(top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.2)), url("images/bg02.png");
+		background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.2));
 		-moz-transition: background-color 0.2s ease-in-out;
 		-webkit-transition: background-color 0.2s ease-in-out;
 		-ms-transition: background-color 0.2s ease-in-out;
@@ -1512,146 +1399,6 @@ input, select, textarea {
 				background-color: #363a42;
 			}
 
-/* List */
-
-	dl.contact dt {
-		display: block;
-		text-transform: uppercase;
-		font-weight: 700;
-		letter-spacing: 0.065em;
-		font-size: 0.9em;
-		color: #696969;
-		float: left;
-		width: 6em;
-	}
-
-	dl.contact dd {
-		margin: 0 0 1em 6em;
-	}
-
-	ul.default {
-		list-style: disc;
-		padding-left: 1em;
-	}
-
-		ul.default li {
-			padding-left: 0.5em;
-		}
-
-	ul.actions li {
-		display: inline-block;
-		padding: 0 0 0 0.25em;
-		margin: 0 0 0 0.25em;
-	}
-
-		ul.actions li:first-child {
-			margin-left: 0;
-			padding-left: 0;
-		}
-
-	ul.menu li {
-		border-left: solid 1px #eee;
-		display: inline-block;
-		padding: 0 0 0 1em;
-		margin: 0 0 0 1em;
-	}
-
-		ul.menu li:first-child {
-			border-left: 0;
-			margin-left: 0;
-			padding-left: 0;
-		}
-
-	ul.divided li {
-		border-top: solid 1px #eee;
-		padding: 0.5em 0 0 0;
-		margin: 0.5em 0 0 0;
-	}
-
-		ul.divided li:first-child {
-			border-top: 0 !important;
-			padding-top: 0 !important;
-			margin-top: 0 !important;
-		}
-
-	ol.default {
-		list-style: decimal;
-		padding-left: 1.25em;
-	}
-
-		ol.default li {
-			padding-left: 0.25em;
-		}
-
-/* Box */
-
-	.box.excerpt {
-		position: relative;
-		overflow: hidden;
-	}
-
-		.box.excerpt header {
-			margin: 0 0 1em 0;
-		}
-
-		.box.excerpt .image, .box.excerpt p {
-			margin-bottom: 0;
-		}
-
-	.box.feature1 {
-		text-align: center;
-	}
-
-		.box.feature1 header {
-			margin-bottom: 3em;
-		}
-
-			.box.feature1 header.first h2 {
-				font-size: 2.5em;
-			}
-
-			.box.feature1 header.first p {
-				font-size: 1.2em;
-			}
-
-			.box.feature1 header.second {
-				position: relative;
-				display: inline-block;
-				text-align: left;
-				margin: 0 auto;
-				white-space: nowrap;
-				left: 24px;
-			}
-
-				.box.feature1 header.second p {
-					line-height: 1em;
-				}
-
-				.box.feature1 header.second:before {
-					font-size: 48px;
-					position: absolute;
-					right: 100%;
-					margin-right: 18px;
-					opacity: 0.5;
-					bottom: -4px;
-				}
-
-	.box.feature2 {
-		text-align: center;
-	}
-
-	.box.article-list article {
-		border-bottom: solid 1px #dbdbdb;
-		margin: 0 0 2.75em 0;
-		padding: 0 0 2.75em 0;
-	}
-
-		.box.article-list article:last-child {
-			border-bottom: 0;
-			margin-bottom: 0;
-			padding-bottom: 0;
-		}
-
 /* Large */
 
 	@media screen and (max-width: 1280px) {
@@ -1688,12 +1435,6 @@ input, select, textarea {
 				margin-bottom: 3em;
 			}
 
-		/* Image */
-
-			.image.left {
-				width: 25%;
-			}
-
 		/* Button */
 
 			.button {
@@ -1704,51 +1445,5 @@ input, select, textarea {
 				border-radius: 8px;
 			}
 
-		/* List */
-
-			ul.menu li {
-				display: block;
-				border: 0 !important;
-				padding: 0 !important;
-				margin: 0 !important;
-			}
-
-			ul.actions li {
-				display: block;
-				padding: 0;
-				margin: 1em 0 0 0;
-			}
-
-				ul.actions li:first-child {
-					margin-top: 0;
-				}
-
-		/* Box */
-
-			.box.excerpt .image-left {
-				margin-right: 0;
-			}
-
-			.box.excerpt header {
-				margin-left: 32%;
-			}
-
-			.box.excerpt p {
-				clear: both;
-			}
-
-			.box.feature1 section {
-				margin-bottom: 2em !important;
-			}
-
-			.box.spotlight {
-				margin-top: 2em;
-			}
-
-		/* Sidebar */
-
-			#sidebar {
-				margin-top: 2em;
-			}
 
 	}

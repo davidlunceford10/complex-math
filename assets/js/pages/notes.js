@@ -2,9 +2,9 @@
 // URL parameter: ?topic=<id> shows only that topic's notes (an unknown id shows them all).
 
 import { TOPICS, findTopic } from '../modules/config.js';
-import { getAllNotes, deleteNote, clearNotes } from '../modules/notes-store.js';
+import { getAllNotes, deleteNote, clearNotes, describeProblem, isNotesChange } from '../modules/notes-store.js';
 import { getParam, buildUrl } from '../modules/url.js';
-import { escapeHtml, formatDate, confirmPress } from '../modules/ui.js';
+import { escapeHtml, formatDate, confirmPress, removeWithAnimation } from '../modules/ui.js';
 import { initNav } from '../modules/nav.js';
 
 initNav();
@@ -81,13 +81,12 @@ list.addEventListener('click', (event) => {
 	if (!confirmPress(button, { announce })) return;
 
 	const position = [...list.querySelectorAll('.note-card')].indexOf(card);
-	card.classList.add('is-removing');
-	card.addEventListener('animationend', () => {
-		deleteNote(card.dataset.id);
+	removeWithAnimation(card, () => {
+		const result = deleteNote(card.dataset.id);
 		render();
 		focusAfterDelete(position);
-		announce('Note deleted.');
-	}, { once: true });
+		announce(result === 'ok' ? 'Note deleted.' : describeProblem(result));
+	});
 });
 
 document.querySelector('#clear-all').addEventListener('click', () => {
@@ -96,11 +95,11 @@ document.querySelector('#clear-all').addEventListener('click', () => {
 });
 
 document.querySelector('#clear-confirm-yes').addEventListener('click', () => {
-	clearNotes();
+	const result = clearNotes();
 	document.querySelector('#clear-confirm').hidden = true;
 	render();
 	focusAfterDelete(0);
-	announce('All notes deleted.');
+	announce(result === 'ok' ? 'All notes deleted.' : describeProblem(result));
 });
 
 document.querySelector('#clear-confirm-no').addEventListener('click', () => {
@@ -109,7 +108,9 @@ document.querySelector('#clear-confirm-no').addEventListener('click', () => {
 });
 
 // A note saved or deleted in another tab shows up here without a reload.
-window.addEventListener('storage', render);
+window.addEventListener('storage', (event) => {
+	if (isNotesChange(event)) render();
+});
 
 renderFilters();
 render();

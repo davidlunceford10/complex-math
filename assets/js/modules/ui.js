@@ -77,6 +77,25 @@ export function confirmPress(button, { prompt = 'Click again to delete', timeout
 	return false;
 }
 
+// Plays the "is-removing" animation on an element, then calls done(). If the animation never
+// finishes (animations turned off by an extension or user style sheet, element hidden),
+// done() still runs after `fallback` milliseconds, so a delete can never get stuck.
+export function removeWithAnimation(element, done, { fallback = 600 } = {}) {
+	let finished = false;
+	const finish = () => {
+		if (finished) return;
+		finished = true;
+		clearTimeout(timer);
+		element.removeEventListener('animationend', onEnd);
+		done();
+	};
+	// Ignore animations of elements inside this one; only its own animation counts.
+	const onEnd = (event) => { if (event.target === element) finish(); };
+	const timer = setTimeout(finish, fallback);
+	element.addEventListener('animationend', onEnd);
+	element.classList.add('is-removing');
+}
+
 // Formats an ISO date such as "2026-10-22T18:00:00Z" as "Oct 22, 2026".
 export function formatDate(iso) {
 	const date = new Date(iso);

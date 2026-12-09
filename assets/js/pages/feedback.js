@@ -6,7 +6,7 @@
 import { WEB3FORMS_ACCESS_KEY, WEB3FORMS_ENDPOINT, THANKS_NAME_KEY, TOPICS } from '../modules/config.js';
 import { getTopics } from '../modules/data.js';
 import { getParam, buildUrl } from '../modules/url.js';
-import { validateForm, liveValidate } from '../modules/validation.js';
+import { validateForm, validateField, liveValidate } from '../modules/validation.js';
 import { escapeHtml } from '../modules/ui.js';
 import { initNav } from '../modules/nav.js';
 
@@ -19,6 +19,8 @@ const form = document.querySelector('#feedback-form');
 const topicSelect = form.elements.topic;
 const formulaSelect = form.elements.formula;
 const message = form.elements.message;
+const email = form.elements.email;
+const replyBox = form.elements.reply;
 const counter = document.querySelector('#message-count');
 const limitAnnouncer = document.querySelector('#message-limit');
 const submitButton = form.querySelector('button[type="submit"]');
@@ -55,6 +57,24 @@ function updateCounter() {
 	limitLevel = level;
 }
 
+// The email is only needed when the sender wants a reply. Unchecking "You may email me a
+// reply" makes it optional (a typed-in address must still look like one).
+function updateEmailRequirement() {
+	email.required = replyBox.checked;
+	document.querySelector('#email-required').hidden = !replyBox.checked;
+	document.querySelector('#email-optional').hidden = replyBox.checked;
+	// Clear or refresh a message that was shown under the old rule.
+	if (email.closest('.field').classList.contains('has-error')) validateField(form, 'email');
+}
+
+// AbortSignal.timeout is missing in older browsers (Safari before 16); build the same thing by hand there.
+function timeoutSignal(ms) {
+	if (typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(ms);
+	const controller = new AbortController();
+	setTimeout(() => controller.abort(), ms);
+	return controller.signal;
+}
+
 async function init() {
 	const topicParam = getParam('topic');
 	if (topicParam && [...topicSelect.options].some((o) => o.value === topicParam)) {
@@ -71,8 +91,10 @@ async function init() {
 
 topicSelect.addEventListener('change', () => fillFormulaOptions());
 message.addEventListener('input', updateCounter);
+replyBox.addEventListener('change', updateEmailRequirement);
 liveValidate(form);
 updateCounter();
+updateEmailRequirement();
 init();
 
 form.addEventListener('submit', async (event) => {
@@ -102,10 +124,9 @@ form.addEventListener('submit', async (event) => {
 		access_key: WEB3FORMS_ACCESS_KEY,
 		subject: `Complex Math feedback: ${data.type} about ${topicName}`,
 		from_name: 'Complex Math website',
-		replyto: data.email,
 		botcheck: data.botcheck || '',
 		Name: data.name,
-		Email: data.email,
+		Email: data.email || 'Not given',
 		'I am a': data.role,
 		Topic: topicName,
 		Formula: formulaName,
@@ -114,6 +135,8 @@ form.addEventListener('submit', async (event) => {
 		Message: data.message,
 		'OK to reply': data.reply ? 'Yes' : 'No'
 	};
+	// Only set a reply-to address when the sender wants a reply and gave an email.
+	if (data.reply && data.email) payload.replyto = data.email;
 
 	submitButton.disabled = true;
 	submitButton.classList.add('is-loading');
@@ -125,7 +148,7 @@ form.addEventListener('submit', async (event) => {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 				body: JSON.stringify(payload),
-				signal: AbortSignal.timeout(SEND_TIMEOUT_MS)
+				signal: timeoutSignal(SEND_TIMEOUT_MS)
 			});
 		} catch {
 			throw new Error('We couldn\'t reach the server. Check your internet connection.');
@@ -148,7 +171,8 @@ form.addEventListener('submit', async (event) => {
 		}
 		window.location.href = buildUrl('thanks.html', {
 			type: data.type,
-			topic: data.topic
+			topic: data.topic,
+			reply: data.reply ? null : 'no'
 		});
 	} catch (error) {
 		status.textContent = `Sorry, your feedback could not be sent. ${error.message} Please try again in a moment.`;

@@ -54,11 +54,17 @@ export function createSlideshow(formula, startStep = 1, onChange = () => {}) {
 		img.alt = `Step ${index + 1} worked on a chalkboard: ${step.work.join(', ')}`;
 		title.textContent = `Step ${index + 1}: ${step.title}`;
 		text.textContent = step.text;
-		counter.textContent = `Step ${index + 1} of ${steps.length}`;
+		// The counter is a live region: screen readers hear the step's title and explanation
+		// too (visually hidden), not just "Step 2 of 5".
+		counter.innerHTML = `Step ${index + 1} of ${steps.length}<span class="visually-hidden">: ${escapeHtml(step.title)}. ${escapeHtml(step.text)}</span>`;
 		bar.style.transform = `scaleX(${(index + 1) / steps.length})`;
 		back.disabled = index === 0;
 		next.disabled = index === steps.length - 1;
-		dots.forEach((dot, i) => dot.toggleAttribute('aria-current', i === index));
+		// aria-current needs a value: an empty one counts as "false" to screen readers.
+		dots.forEach((dot, i) => {
+			if (i === index) dot.setAttribute('aria-current', 'step');
+			else dot.removeAttribute('aria-current');
+		});
 
 		// Restart the slide-in animation in the direction the user moved.
 		if (direction) {

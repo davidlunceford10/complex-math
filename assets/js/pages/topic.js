@@ -210,16 +210,33 @@ function handleFormulaLinks(event) {
 	goTo(link.dataset.formula);
 }
 
+// Shown above the formula; it disappears with the next formula the student opens.
+function showMissingNotice(requestedId) {
+	const notice = document.createElement('p');
+	notice.className = 'message notice';
+	notice.setAttribute('role', 'status');
+	notice.textContent = `We couldn't find a formula called "${requestedId}", so here is ${topic.formulas[0].name}. Pick any formula from the list.`;
+	view.prepend(notice);
+}
+
 async function init() {
 	showLoading(view, 'Loading formulas…');
 
 	try {
 		topic = await getTopic(topicId);
 		if (!topic) throw new Error(`No topic called "${topicId}" in the data file.`);
+		if (!topic.formulas.length) throw new Error(`The topic "${topicId}" has no usable formulas.`);
 
 		renderMenu();
 		renderPicker();
+
+		// A link to a formula that doesn't exist (mistyped, or renamed since it was shared)
+		// opens the first formula, fixes the address bar, and says what happened.
+		const requested = getParam('formula');
+		const missing = requested && !topic.formulas.some((f) => f.id === requested);
+		if (missing) setParams({ formula: topic.formulas[0].id, step: null });
 		showFormula(getParam('formula'));
+		if (missing) showMissingNotice(requested);
 
 		menuList.addEventListener('click', handleFormulaLinks);
 		view.addEventListener('click', handleFormulaLinks);

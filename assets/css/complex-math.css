@@ -471,6 +471,16 @@ button {
 	color: var(--ink);
 }
 
+/* A heads-up rather than an error, such as a link to a formula that doesn't exist. */
+.message.notice {
+	border-left: 5px solid var(--blue-dark);
+	background: var(--blue-tint);
+	padding: 1em 1.5em;
+	margin: 0 0 1.5em 0;
+	border-radius: var(--radius);
+	color: var(--ink);
+}
+
 /* Scroll-in animation. Elements start hidden only when JavaScript is running
    (it adds .js-reveal to <html>), so the page still works without it. */
 .js-reveal .reveal {
@@ -1408,7 +1418,7 @@ button {
 					transform: scale(1.2);
 				}
 
-			.slide-dots button[aria-current]:before {
+			.slide-dots button[aria-current="step"]:before {
 				background: var(--chalk-yellow);
 				transform: scale(1.3);
 			}
@@ -1869,6 +1879,13 @@ button {
 			color: var(--danger);
 			font-weight: 700;
 		}
+
+	/* Where the sender's details go, shown under the Send button. */
+	.form-privacy {
+		margin: 0.75em 0 0 0;
+		font-size: 0.85em;
+		color: var(--muted);
+	}
 
 	.form-status {
 		margin: 1em 0 0 0;

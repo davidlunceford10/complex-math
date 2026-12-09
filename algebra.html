@@ -21,6 +21,8 @@
 	<body data-topic="algebra">
 		<a class="skip-link" href="#main-wrapper">Skip to main content</a>
 
+		<!-- include:header -->
+		<!-- Shared header: edit partials/header.html, then run "node tools/build-pages.mjs". -->
 		<!-- Header: sticky on every screen size. Links in a row on large screens, a drop-down menu on small screens. -->
 		<header class="site-header" id="site-header">
 			<div class="container site-header-inner">
@@ -40,6 +42,7 @@
 				</nav>
 			</div>
 		</header>
+		<!-- /include:header -->
 
 		<main id="main-wrapper" tabindex="-1">
 			<section class="topic-hero" aria-labelledby="topic-title">
@@ -47,7 +50,7 @@
 					<p class="eyebrow"><span class="icon solid fa-superscript" aria-hidden="true"></span>Math topic</p>
 					<h1 id="topic-title">Algebra</h1>
 					<p class="tagline">Solve for the unknown</p>
-					<p class="description">Algebra is the foundation for almost every math class that comes after it. These four formulas are the ones students lean on most: solving linear equations, finding the slope of a line, factoring trinomials, and the quadratic formula.</p>
+					<p class="description">Algebra is the foundation for almost every math class that comes after it. These formulas are the ones students lean on most: solving linear equations, finding the slope of a line, factoring trinomials, and the quadratic formula.</p>
 				</div>
 			</section>
 
@@ -63,11 +66,14 @@
 						<p>Write down every step, even the easy ones. Most algebra mistakes are a dropped negative sign, and they are much easier to find on paper than in your head. When you finish, plug your answer back into the original equation to check it.</p>
 					</aside>
 				</div>
-				<div id="formula-view" class="formula-view"></div>
+				<div id="formula-view" class="formula-view">
+					<noscript><div class="message error"><p>The formulas need JavaScript to load. Please turn it on in your browser settings and reload this page.</p></div></noscript>
+				</div>
 			</div>
 		</main>
 
-		<!-- Footer -->
+		<!-- include:footer -->
+		<!-- Shared footer: edit partials/footer.html, then run "node tools/build-pages.mjs". -->
 		<footer class="site-footer">
 			<div class="container">
 				<div class="footer-grid">
@@ -92,6 +98,7 @@
 				<p class="copyright">&copy; 2026 Complex Math. All rights reserved. Photos: <a href="https://unsplash.com">Unsplash</a></p>
 			</div>
 		</footer>
+		<!-- /include:footer -->
 
 	</body>
 </html>

@@ -3,9 +3,9 @@
 // listed with Edit and Delete, and the box at the bottom adds a new one.
 // Notes are saved with notes-store.js.
 
-import { getNotesFor, addNote, updateNote, deleteNote } from './notes-store.js';
+import { getNotesFor, addNote, updateNote, deleteNote, describeProblem, isNotesChange } from './notes-store.js';
 import { buildUrl } from './url.js';
-import { escapeHtml, formatDate, confirmPress } from './ui.js';
+import { escapeHtml, formatDate, confirmPress, removeWithAnimation } from './ui.js';
 
 export function createNoteEditor(topic, formula) {
 	const fieldId = `note-${formula.id}`;
@@ -62,37 +62,49 @@ export function createNoteEditor(topic, formula) {
 		status.classList.add(ok ? 'is-saved' : 'is-error');
 	}
 
-	function setMode(noteId) {
+	// keepText: switch modes without clearing what the student typed.
+	function setMode(noteId, { keepText = false } = {}) {
 		editingId = noteId;
 		const editing = Boolean(noteId);
 		label.textContent = editing ? 'Edit your note' : 'Add a note (saved in this browser)';
 		saveButton.textContent = editing ? 'Save changes' : 'Save note';
 		cancelButton.hidden = !editing;
-		if (!editing) textarea.value = '';
+		if (!editing && !keepText) textarea.value = '';
 		renderList();
+	}
+
+	// The note being edited was deleted somewhere else: keep the text so it isn't lost,
+	// and let the student save it as a new note.
+	function editedNoteVanished() {
+		setMode(null, { keepText: true });
+		showStatus(`${describeProblem('missing')} Press Save to keep your text as a new note.`, false);
 	}
 
 	form.addEventListener('submit', (event) => {
 		event.preventDefault();
 		const text = textarea.value;
 		if (!text.trim()) {
-			showStatus('Write something first.', false);
+			showStatus(describeProblem('empty'), false);
 			textarea.focus();
 			return;
 		}
 
-		const ok = editingId
+		const result = editingId
 			? updateNote(editingId, text)
-			: Boolean(addNote({
+			: addNote({
 				formulaId: formula.id,
 				topicId: topic.id,
 				topicName: topic.name,
 				formulaName: formula.name,
 				text
-			}));
+			});
 
-		if (!ok) {
-			showStatus('Your browser blocked saving. Notes need local storage turned on.', false);
+		if (result === 'missing') {
+			editedNoteVanished();
+			return;
+		}
+		if (result !== 'ok') {
+			showStatus(describeProblem(result), false);
 			return;
 		}
 		showStatus(editingId ? 'Changes saved' : 'Note saved', true);
@@ -113,7 +125,11 @@ export function createNoteEditor(topic, formula) {
 
 		if (button.dataset.action === 'edit') {
 			const note = getNotesFor(formula.id).find((n) => n.id === id);
-			if (!note) return;
+			if (!note) {
+				renderList();
+				showStatus(describeProblem('missing'), false);
+				return;
+			}
 			setMode(id);
 			textarea.value = note.text;
 			textarea.focus();
@@ -129,19 +145,35 @@ export function createNoteEditor(topic, formula) {
 			if (!confirmPress(button, { announce })) return;
 
 			const position = [...list.children].indexOf(item);
-			item.classList.add('is-removing');
-			item.addEventListener('animationend', () => {
-				deleteNote(id);
-				if (editingId === id) setMode(null);
+			removeWithAnimation(item, () => {
+				const result = deleteNote(id);
+				if (result === 'ok' && editingId === id) setMode(null);
 				else renderList();
+				if (result !== 'ok') {
+					showStatus(describeProblem(result), false);
+					return;
+				}
 				showStatus('Note deleted', true);
 				// The focused button is gone: move to the next note's Edit button, or the note box.
 				const editButtons = list.querySelectorAll('[data-action="edit"]');
 				const target = editButtons[Math.min(position, editButtons.length - 1)];
 				(target || textarea).focus();
-			}, { once: true });
+			});
 		}
 	});
+
+	// Notes saved or deleted in another tab show up here without a reload. Each formula gets a
+	// new panel, so a panel that has left the page stops listening.
+	const onStorage = (event) => {
+		if (!panel.isConnected) {
+			window.removeEventListener('storage', onStorage);
+			return;
+		}
+		if (!isNotesChange(event)) return;
+		if (editingId && !getNotesFor(formula.id).some((n) => n.id === editingId)) editedNoteVanished();
+		else renderList();
+	};
+	window.addEventListener('storage', onStorage);
 
 	renderList();
 	return panel;

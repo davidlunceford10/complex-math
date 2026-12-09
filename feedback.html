@@ -21,6 +21,8 @@
 	<body>
 		<a class="skip-link" href="#main-wrapper">Skip to main content</a>
 
+		<!-- include:header -->
+		<!-- Shared header: edit partials/header.html, then run "node tools/build-pages.mjs". -->
 		<!-- Header: sticky on every screen size. Links in a row on large screens, a drop-down menu on small screens. -->
 		<header class="site-header" id="site-header">
 			<div class="container site-header-inner">
@@ -40,6 +42,7 @@
 				</nav>
 			</div>
 		</header>
+		<!-- /include:header -->
 
 		<main id="main-wrapper" tabindex="-1">
 			<section class="page-header">
@@ -51,7 +54,9 @@
 
 			<div class="page-body">
 				<div class="container">
-					<form id="feedback-form" class="feedback-form" novalidate>
+					<noscript><div class="message error"><p>The feedback form needs JavaScript to send. You can also email us at <a href="mailto:complex_math_feedback@proton.me">complex_math_feedback@proton.me</a>.</p></div></noscript>
+					<!-- method="post" keeps the name and email out of the address bar if the form is ever submitted without JavaScript. -->
+					<form id="feedback-form" class="feedback-form" method="post" novalidate>
 						<div class="row gtr-50">
 							<div class="col-6 col-12-small field">
 								<label for="name">Name <span class="required" aria-hidden="true">*</span></label>
@@ -60,7 +65,7 @@
 								<p class="field-error" id="name-error"></p>
 							</div>
 							<div class="col-6 col-12-small field">
-								<label for="email">Email <span class="required" aria-hidden="true">*</span></label>
+								<label for="email">Email <span class="required" id="email-required" aria-hidden="true">*</span><span id="email-optional" hidden>(optional)</span></label>
 								<input type="email" id="email" name="email" required maxlength="100" pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
 									autocomplete="email" aria-describedby="email-error" />
 								<p class="field-error" id="email-error"></p>
@@ -128,6 +133,7 @@
 							</div>
 							<div class="col-12">
 								<button type="submit" class="button medium icon solid fa-paper-plane">Send Feedback</button>
+								<p class="form-privacy">Your name and email are delivered to our inbox through Web3Forms and used only to reply to you.</p>
 								<p id="form-status" class="form-status" role="status" aria-live="polite"></p>
 							</div>
 						</div>
@@ -136,7 +142,8 @@
 			</div>
 		</main>
 
-		<!-- Footer -->
+		<!-- include:footer -->
+		<!-- Shared footer: edit partials/footer.html, then run "node tools/build-pages.mjs". -->
 		<footer class="site-footer">
 			<div class="container">
 				<div class="footer-grid">
@@ -161,6 +168,7 @@
 				<p class="copyright">&copy; 2026 Complex Math. All rights reserved. Photos: <a href="https://unsplash.com">Unsplash</a></p>
 			</div>
 		</footer>
+		<!-- /include:footer -->
 
 	</body>
 </html>
