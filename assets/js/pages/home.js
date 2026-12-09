@@ -21,8 +21,12 @@ function setFlipped(card, flipped) {
 
 cards.forEach((card) => {
 	card.querySelector('.flip-back').inert = true;
-	card.querySelectorAll('.flip-toggle').forEach((button) => {
-		button.addEventListener('click', () => setFlipped(card, !card.classList.contains('is-flipped')));
+	// A click anywhere on the card flips it, except on a link (which should navigate)
+	// or while the user is selecting text. The flip buttons stay for keyboard users.
+	card.addEventListener('click', (event) => {
+		if (event.target.closest('a')) return;
+		if (!event.target.closest('button') && window.getSelection().toString()) return;
+		setFlipped(card, !card.classList.contains('is-flipped'));
 	});
 });
 
